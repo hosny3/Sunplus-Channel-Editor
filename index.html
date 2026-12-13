@@ -1,99 +1,242 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>محرر قنوات صن بلص</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>محرر قنوات Sunplus v1.0</title>
 <style>
-* { box-sizing: border-box; }
-
-body {
-  font-family: Arial, sans-serif;
-  background: #eef1f5;
-  padding: 15px;
-  margin: 0;
-}
-
-.container {
-  max-width: 600px;
-  margin: 25px auto;
-  background: white;
-  padding: 22px;
-  border-radius: 16px;
-}
-
-h1 {
-  color: #087d65;
-  text-align: center;
-}
-
-p {
-  text-align: center;
-  color: #666;
-}
-
-button, label {
-  display: block;
-  width: 100%;
-  background: #087d65;
-  color: white;
-  padding: 15px;
-  margin: 15px 0;
-  border: none;
-  border-radius: 10px;
-  text-align: center;
-  font-size: 17px;
-}
-
-input { display: none; }
-
-#info {
-  background: #eef7f4;
-  padding: 15px;
-  border-radius: 10px;
-  line-height: 2;
-  overflow-wrap: anywhere;
-}
-</style>
-</head>
-
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#101722;color:#eef3fa;font-family:Tahoma,Arial,sans-serif}
+header{padding:18px;background:#172536;border-bottom:1px solid #31445a}h1{font-size:21px;margin:0 0 7px}p{color:#b8c6d8;line-height:1.7;margin:6px 0}
+main{max-width:1050px;margin:auto;padding:16px}.panel{background:#182433;border:1px solid #304257;border-radius:13px;padding:14px;margin-bottom:14px}
+button,.filebtn{background:#2877d3;color:white;border:0;padding:11px 15px;border-radius:9px;font-weight:bold;cursor:pointer;display:inline-block}
+button.secondary{background:#40546b}button:disabled{opacity:.4;cursor:not-allowed}input[type=file]{display:none}
+input[type=search],input[type=text]{background:#0e1722;color:#fff;border:1px solid #43566d;border-radius:7px;padding:9px;width:100%;min-width:0}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.stat{background:#223449;padding:8px 11px;border-radius:8px;font-size:13px}
+.rowitem{display:grid;grid-template-columns:48px minmax(0,1fr) 85px;gap:9px;align-items:center;padding:9px;border-bottom:1px solid #2c3d50}
+.rowitem small{color:#9eb0c4}.name{direction:ltr;text-align:left}
+#list{max-height:60vh;overflow:auto;border:1px solid #304257;border-radius:9px;margin-top:12px}
+.notice{border-right:4px solid #e2a83d;padding:8px 12px;background:#332d20;border-radius:7px;color:#ffe5ad}
+.good{border-right-color:#4ab78a;background:#1b342e;color:#c7f4df}
+@media(max-width:560px){.rowitem{grid-template-columns:35px minmax(0,1fr)}.rowitem .kind{display:none}button,.filebtn{margin:3px 0}}
+</style></head>
 <body>
-<div class="container">
-
-<h1>محرر قنوات صن بلص</h1>
-<p>Sunplus Channel Editor</p>
-
-<label for="file">📂 اختيار ملف BIN</label>
-<input type="file" id="file" accept=".bin">
-
-<div id="info">
-لم يتم اختيار أي ملف بعد
-</div>
-
-<button onclick="resetFile()">إلغاء الملف</button>
-
-</div>
-
+<header><h1>محرر قنوات Sunplus — الإصدار 1.1</h1><p>فتح الملف، البحث، وتعديل أسماء القنوات المقروءة مع الحفاظ على بقية بيانات الملف كما هي.</p></header>
+<main>
+<section class="panel">
+  <label class="filebtn" for="file" id="chooseFile">اختيار ملف BIN</label><input id="file" type="file" accept=".bin,application/octet-stream">
+  <button id="save" disabled>حفظ نسخة BIN المعدّلة</button>
+  <button id="reset" class="secondary" disabled>تراجع عن كل التعديلات</button>
+  <button id="backup" class="secondary" disabled>تنزيل الملف الأصلي</button>
+  <div class="stats" id="stats"><span class="stat">لم يتم فتح ملف بعد</span></div>
+</section>
+<section class="panel">
+  <div class="notice">تنبيه: هذه نسخة اختبار مخصصة للملف الذي تم فحصه (90,632 بايت). التعديل متاح للأسماء الإنجليزية ASCII فقط. الأسماء العربية والحقول الأخرى للقراءة فقط لحين تأكيد الترميز والبنية. لا يوجد حذف أو نقل للقنوات. الحفظ يراجع أن التغييرات محصورة داخل حقول الأسماء فقط.</div>
+  <p>ابحث عن قناة، ثم عدّل الاسم واضغط Enter أو اخرج من الحقل. الحد الأقصى 34 بايتًا؛ يتم رفض أي اسم لا يناسب الحقل.</p>
+  <input id="search" type="search" placeholder="بحث باسم القناة..." disabled>
+  <div id="list"><p style="padding:12px">افتح ملف BIN لعرض القنوات.</p></div>
+  <div class="panel" id="inspect" style="margin-top:14px;display:none">
+   <h3 style="margin:0 0 8px">تفاصيل السجل المحدد</h3>
+   <p id="inspectTitle"></p>
+   <div id="inspectFields" style="font-family:monospace;direction:ltr;text-align:left;overflow-wrap:anywhere"></div>
+  </div>
+</section>
+</main>
 <script>
-const fileInput = document.getElementById("file");
-const info = document.getElementById("info");
-
-fileInput.addEventListener("change", function() {
-  const file = this.files[0];
-
-  if (!file) return;
-
-  info.textContent =
-    "اسم الملف: " + file.name +
-    " | الحجم: " + file.size + " بايت";
-});
-
-function resetFile() {
-  fileInput.value = "";
-  info.textContent = "لم يتم اختيار أي ملف بعد";
+(()=> {
+const BASE=0xEC1C, STRIDE=92, NAME=14, NAME_LEN=34, COUNT=328;
+let original=null, working=null, rows=[], dirty=new Set(), selectedRecord=-1;
+const $=id=>document.getElementById(id);
+window.loadBinBase64=function(b64){
+ const raw=atob(b64),buf=new Uint8Array(raw.length);
+ for(let i=0;i<raw.length;i++)buf[i]=raw.charCodeAt(i);
+ loadBuffer(buf);
+};
+function bytesToBase64(bytes){
+ let binary='';const chunk=0x8000;
+ for(let i=0;i<bytes.length;i+=chunk)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+chunk,bytes.length)));
+ return btoa(binary);
 }
-</script>
+const dec=new TextDecoder('windows-1252');
+const CP864 = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,1642,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,176,183,8729,8730,9618,9472,9474,9532,9508,9516,9500,9524,9488,9484,9492,9496,946,8734,966,177,189,188,8776,171,187,65271,65272,65533,65533,65275,65276,65533,160,173,65154,163,164,65156,65533,65533,65166,65167,65173,65177,1548,65181,65185,65189,1632,1633,1634,1635,1636,1637,1638,1639,1640,1641,65233,1563,65201,65205,65209,1567,162,65152,65153,65155,65157,65226,65163,65165,65169,65171,65175,65179,65183,65187,65191,65193,65195,65197,65199,65203,65207,65211,65215,65217,65221,65227,65231,166,172,247,215,65225,1600,65235,65239,65243,65247,65251,65255,65259,65261,65263,65267,65213,65228,65230,65229,65249,65149,1617,65253,65257,65260,65264,65266,65232,65237,65269,65270,65245,65241,65265,9632,65533];
 
-</body>
-</html>
+
+const CP864_ENCODE = (()=> {
+ const map=new Map();
+ for(let b=0;b<CP864.length;b++){
+  const cp=CP864[b];
+  if(!cp || cp===65533) continue;
+  const normalized=String.fromCodePoint(cp).normalize('NFKC');
+  if([...normalized].length===1 && !map.has(normalized)) map.set(normalized,b);
+ }
+ return map;
+})();
+function decodeCp864(bytes){
+ return Array.from(bytes,b=>String.fromCodePoint(CP864[b]||0xfffd)).join('')
+  .normalize('NFKC').replace(/[ـ]/g,'').trim();
+}
+function encodeArabicName(value, prefix){
+ const normalized=value.normalize('NFKC').replace(/[ـ]/g,'').trim();
+ const out=[];
+ for(const ch of normalized){
+  if(!CP864_ENCODE.has(ch)) throw new Error('الحرف "'+ch+'" غير موجود في جدول CP864.');
+  out.push(CP864_ENCODE.get(ch));
+ }
+ if(prefix.length+out.length>NAME_LEN) throw new Error('الاسم بعد الترميز أطول من مساحة الاسم المتاحة.');
+ const bytes=new Uint8Array(NAME_LEN);
+ bytes.set(prefix,0);bytes.set(out,prefix.length);
+ const decoded=decodeCp864(bytes.slice(prefix.length, prefix.length+out.length));
+ if(decoded!==normalized) throw new Error('فشل التحقق العكسي من ترميز الاسم؛ لم يتم حفظ التعديل.');
+ return bytes;
+}
+
+function readName(buf){
+ const bytes=buf.slice(0,NAME_LEN); let end=bytes.indexOf(0); if(end<0)end=bytes.length;
+ const raw=bytes.slice(0,end);
+ const ascii=raw.every(b=>b>=32&&b<=126);
+ const value=ascii?String.fromCharCode(...raw).trimEnd():'';
+ const metadataLike=ascii && (/^\d{1,2}[:/.-].*\d{4}$/.test(value) || (value.includes('::::') && /\d/.test(value)));
+ let arabicValue='';
+ if(!ascii && raw.length){
+   let prefix=[];
+   if(raw[0]===0x02){prefix=[0x02];if(raw[1]===0x7c)prefix.push(0x7c);}
+   let payload=raw.slice(prefix.length);
+   arabicValue=Array.from(payload,b=>String.fromCodePoint(CP864[b]||0xfffd)).join('');
+   arabicValue=arabicValue.normalize('NFKC').replace(/[ـ]/g,'').replace(/^\|/,'').replace(/\|/g,'').trim();
+ }
+ const arabic=!ascii && /[\u0600-\u06FF]/.test(arabicValue);
+ return {ascii:ascii&&!metadataLike,arabic,arabicValue,prefix,metadataLike,value,hex:[...bytes].map(x=>x.toString(16).padStart(2,'0')).join(' ')};
+}
+function updateStats(){
+ const changed=dirty.size;
+ const el=$('stats');
+ if(original){
+  el.innerHTML=`<span class="stat">الحجم: ${original.length.toLocaleString()} بايت</span><span class="stat">السجلات: ${COUNT}</span><span class="stat">تعديلات: ${changed}</span><span class="stat">حالة الملف: ${changed?'به تعديلات غير محفوظة':'الأصل بدون تغيير'}</span>`;
+ }
+ $('reset').disabled=!changed;
+}
+function markDirty(r){
+ const start=BASE+r.index*STRIDE+NAME;
+ const now=working.slice(start,start+NAME_LEN);
+ const same=now.every((b,i)=>b===r.originalField[i]);
+ if(same)dirty.delete(r.index);else dirty.add(r.index);
+ updateStats();
+}
+
+function inspectRecord(index){
+ selectedRecord=index;
+ const start=BASE+index*STRIDE;
+ const rec=working.slice(start,start+STRIDE);
+ const hex=(a,b)=>[...rec.slice(a,b)].map(x=>x.toString(16).padStart(2,'0')).join(' ');
+ const u16=(o)=>rec[o]|(rec[o+1]<<8);
+ const u32=(o)=>(rec[o]|(rec[o+1]<<8)|(rec[o+2]<<16)|(rec[o+3]<<24))>>>0;
+ $('inspect').style.display='block';
+ $('inspectTitle').textContent=`السجل ${index+1} — عنوانه داخل الملف 0x${start.toString(16).toUpperCase()}`;
+ const fields=[
+  ['00–03','قيمة 32-bit',u32(0)],
+  ['04–07','قيمة 32-bit',u32(4)],
+  ['08–0B','قيمة 32-bit',u32(8)],
+  ['0C–0F','قيمة 32-bit',u32(12)],
+  ['10–13','قيمة 32-bit',u32(16)],
+  ['18–1B','قيمة 32-bit',u32(24)],
+  ['1C–1D','قيمة 16-bit',u16(28)],
+  ['00–0D','بيانات قبل الاسم',hex(0,14)],
+  ['0E–2F','حقل الاسم (34 بايت)',hex(NAME,NAME+NAME_LEN)],
+  ['30–5B','بيانات لاحقة',hex(48,92)]
+ ];
+ $('inspectFields').innerHTML=fields.map(x=>`<div style="padding:5px;border-bottom:1px solid #34485e"><b>${x[0]}</b> — ${x[1]}: ${x[2]}</div>`).join('');
+}
+function render(){
+ const q=$('search').value.trim().toLowerCase();
+ const list=$('list'); list.innerHTML='';
+ const shown=rows.filter(r=>!q || (r.ascii&&r.value.toLowerCase().includes(q)) || (r.arabic&&r.arabicValue.toLowerCase().includes(q)) || String(r.index+1).includes(q));
+ for(const r of shown){
+  const el=document.createElement('div');el.className='rowitem';el.style.cursor='pointer';el.title='اضغط لعرض تفاصيل السجل';el.addEventListener('click',()=>inspectRecord(r.index));
+  const n=document.createElement('small');n.textContent=String(r.index+1);
+  const cell=document.createElement('div');
+  if(r.ascii){
+   const inp=document.createElement('input');inp.type='text';inp.className='name';inp.value=r.value;inp.maxLength=34;
+   inp.title='اسم القناة — تعديل ASCII فقط';
+   inp.addEventListener('change',()=>{
+    const val=inp.value;
+    if(!/^[\x20-\x7E]*$/.test(val)){alert('اكتب حروفًا إنجليزية أو أرقامًا أو رموز ASCII فقط في هذا الإصدار.');inp.value=r.value;return;}
+    const bytes=new TextEncoder().encode(val);
+    if(bytes.length>NAME_LEN){alert('الاسم أطول من المساحة المتاحة (34 بايت).');inp.value=r.value;return;}
+    const start=BASE+r.index*STRIDE+NAME;
+    if(val===r.originalValue)working.set(r.originalField,start);
+    else{working.fill(0,start,start+NAME_LEN);working.set(bytes,start);}
+    r.value=val;markDirty(r);if(selectedRecord===r.index)inspectRecord(r.index);
+   });cell.appendChild(inp);
+  }else if(r.arabic){
+   const label=document.createElement('div');label.textContent=r.arabicValue;label.style.direction='rtl';label.style.textAlign='right';cell.appendChild(label);
+   const detail=document.createElement('small');detail.textContent='قراءة فقط — ترميز الاسم العربي غير مؤكد بعد.';detail.style.display='block';cell.appendChild(detail);
+  }else{
+   const label=document.createElement('div');
+   label.textContent=r.metadataLike?'بيانات نصية/إعدادات — قراءة فقط':'بيانات غير مفهومة — محفوظة كما هي';
+   label.style.color='#e5bd74';cell.appendChild(label);
+   const detail=document.createElement('small');detail.textContent='HEX: '+r.hex;detail.style.display='block';detail.style.direction='ltr';detail.style.overflowWrap='anywhere';cell.appendChild(detail);
+  }
+  const kind=document.createElement('small');kind.className='kind';kind.textContent=(r.ascii||r.arabic)?'قابل للتعديل تجريبيًا':'قراءة فقط';
+  el.append(n,cell,kind);list.appendChild(el);
+ }
+ if(!shown.length)list.innerHTML='<p style="padding:12px">لا توجد نتائج.</p>';
+}
+function loadBuffer(buf){
+ if(buf.length!==90632){alert('حجم الملف لا يطابق الملف الذي تم تحليله (90632 بايت). تم إيقاف الفتح لتجنب تعديل بنية مختلفة.');return;}
+ if(String.fromCharCode(...buf.slice(0,5))!=='db15S'){alert('ترويسة الملف لا تطابق ملف Sunplus الذي تم تحليله.');return;}
+ original=buf;working=buf.slice();rows=[];dirty.clear();selectedRecord=-1;$('inspect').style.display='none';
+ let editable=0,locked=0;
+ for(let i=0;i<COUNT;i++){
+  const start=BASE+i*STRIDE+NAME;
+  const r=readName(working.slice(start,start+NAME_LEN));r.index=i;r.originalField=working.slice(start,start+NAME_LEN);
+  r.originalValue=r.value;r.originalArabicValue=r.arabicValue;rows.push(r);
+  if(r.ascii)editable++;else locked++;
+ }
+ $('stats').innerHTML=`<span class="stat">الحجم: ${buf.length.toLocaleString()} بايت</span><span class="stat">السجلات: ${COUNT}</span><span class="stat">قابلة للتعديل: ${editable}</span><span class="stat">قراءة فقط: ${locked}</span><span class="stat">تعديلات: 0</span>`;
+ $('search').disabled=false;$('save').disabled=false;$('reset').disabled=true;$('backup').disabled=false;
+ let roundTrip=0;
+ for(const r of rows){if(r.arabic){try{encodeArabicName(r.arabicValue,r.prefix||[]);roundTrip++;}catch(e){}}}
+ $('stats').innerHTML+=`<span class="stat">فحص أسماء عربية: ${roundTrip}/32</span>`;
+ render();
+
+}
+$('file').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;
+ loadBuffer(new Uint8Array(await f.arrayBuffer()));
+});
+$('chooseFile').addEventListener('click',e=>{
+ if(window.AndroidBridge){e.preventDefault();AndroidBridge.openFile();}
+});
+$('search').addEventListener('input',render);
+$('reset').addEventListener('click',()=>{
+ if(!original)return;
+ working=original.slice();dirty.clear();rows=[];
+ for(let i=0;i<COUNT;i++){
+  const start=BASE+i*STRIDE+NAME;
+  const r=readName(working.slice(start,start+NAME_LEN));r.index=i;r.originalField=working.slice(start,start+NAME_LEN);
+  r.originalValue=r.value;r.originalArabicValue=r.arabicValue;rows.push(r);
+ }
+ updateStats();$('inspect').style.display='none';selectedRecord=-1;render();
+});
+$('backup').addEventListener('click',()=>{
+ if(!original)return;
+ if(window.AndroidBridge){AndroidBridge.saveBin(bytesToBase64(original),'sunplus_original_backup.bin');return;}
+ const blob=new Blob([original],{type:'application/octet-stream'}),url=URL.createObjectURL(blob);
+ const a=document.createElement('a');a.href=url;a.download='sunplus_original_backup.bin';a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+});
+$('save').addEventListener('click',()=>{
+ if(!working)return;
+ if(working.length!==original.length || BASE+COUNT*STRIDE>working.length){alert('فشل فحص حجم الملف أو حدود السجلات. تم إيقاف الحفظ.');return;}
+ for(let i=0;i<working.length;i++){
+  if(working[i]===original[i])continue;
+  const rel=i-BASE;
+  const inName=rel>=0 && Math.floor(rel/STRIDE)<COUNT && (rel%STRIDE)>=NAME && (rel%STRIDE)<NAME+NAME_LEN;
+  if(!inName){alert('تم اكتشاف تغيير خارج حقول أسماء القنوات. تم إيقاف الحفظ لحماية الملف.');return;}
+ }
+ if(window.AndroidBridge){AndroidBridge.saveBin(bytesToBase64(working),'sunplus_channels_edited.bin');return;}
+ const blob=new Blob([working],{type:'application/octet-stream'}),url=URL.createObjectURL(blob);
+ const a=document.createElement('a');a.href=url;a.download='sunplus_channels_edited_v10.bin';a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+ alert('تم إنشاء نسخة BIN. اختبرها على فلاشة وبمسؤوليتك، واحتفظ بالملف الأصلي دون تغيير.');
+});
+})();
+</script></body></html>
