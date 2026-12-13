@@ -91,12 +91,12 @@ function encodeArabicName(value, prefix){
 function readName(buf){
  const bytes=buf.slice(0,NAME_LEN); let end=bytes.indexOf(0); if(end<0)end=bytes.length;
  const raw=bytes.slice(0,end);
+ let prefix=[];
  const ascii=raw.every(b=>b>=32&&b<=126);
  const value=ascii?String.fromCharCode(...raw).trimEnd():'';
  const metadataLike=ascii && (/^\d{1,2}[:/.-].*\d{4}$/.test(value) || (value.includes('::::') && /\d/.test(value)));
  let arabicValue='';
  if(!ascii && raw.length){
-   let prefix=[];
    if(raw[0]===0x02){prefix=[0x02];if(raw[1]===0x7c)prefix.push(0x7c);}
    let payload=raw.slice(prefix.length);
    arabicValue=Array.from(payload,b=>String.fromCodePoint(CP864[b]||0xfffd)).join('');
