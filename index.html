@@ -1,10 +1,99 @@
-# Sunplus Channel Editor
 
-محرر ملفات قنوات صن بلص
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>محرر قنوات صن بلص</title>
+<style>
+* { box-sizing: border-box; }
 
-- فتح ملفات BIN
-- عرض القنوات
-- تعديل أسماء القنوات
-- حذف وإضافة القنوات
-- حفظ الملف بعد التعديل
-- واجهة باللغة العربية
+body {
+  font-family: Arial, sans-serif;
+  background: #eef1f5;
+  padding: 15px;
+  margin: 0;
+}
+
+.container {
+  max-width: 600px;
+  margin: 25px auto;
+  background: white;
+  padding: 22px;
+  border-radius: 16px;
+}
+
+h1 {
+  color: #087d65;
+  text-align: center;
+}
+
+p {
+  text-align: center;
+  color: #666;
+}
+
+button, label {
+  display: block;
+  width: 100%;
+  background: #087d65;
+  color: white;
+  padding: 15px;
+  margin: 15px 0;
+  border: none;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 17px;
+}
+
+input { display: none; }
+
+#info {
+  background: #eef7f4;
+  padding: 15px;
+  border-radius: 10px;
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>محرر قنوات صن بلص</h1>
+<p>Sunplus Channel Editor</p>
+
+<label for="file">📂 اختيار ملف BIN</label>
+<input type="file" id="file" accept=".bin">
+
+<div id="info">
+لم يتم اختيار أي ملف بعد
+</div>
+
+<button onclick="resetFile()">إلغاء الملف</button>
+
+</div>
+
+<script>
+const fileInput = document.getElementById("file");
+const info = document.getElementById("info");
+
+fileInput.addEventListener("change", function() {
+  const file = this.files[0];
+
+  if (!file) return;
+
+  info.textContent =
+    "اسم الملف: " + file.name +
+    " | الحجم: " + file.size + " بايت";
+});
+
+function resetFile() {
+  fileInput.value = "";
+  info.textContent = "لم يتم اختيار أي ملف بعد";
+}
+</script>
+
+</body>
+</html>
